@@ -1,0 +1,22 @@
+<form [formGroup]="formularioAnulacion" (ngSubmit)="anular()" novalidate>
+  <h2 mat-dialog-title>Anular venta {{ numeroVenta }}</h2>
+
+  <mat-dialog-content class="contenido">
+    <mat-form-field appearance="outline">
+      <mat-label>Motivo de la anulación</mat-label>
+      <input matInput formControlName="motivo" [attr.maxlength]="longitudMaxima" />
+      @if (formularioAnulacion.controls.motivo.hasError('required')) {
+        <mat-error>El motivo es obligatorio</mat-error>
+      } @else if (formularioAnulacion.controls.motivo.hasError('maxlength')) {
+        <mat-error>El motivo admite hasta {{ longitudMaxima }} caracteres</mat-error>
+      }
+    </mat-form-field>
+
+    <p class="aviso">El stock de los insumos de la venta se restituirá a sus lotes.</p>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-stroked-button type="button" [mat-dialog-close]="false">Cancelar</button>
+    <button mat-flat-button type="submit" [disabled]="cargando()">Anular</button>
+  </mat-dialog-actions>
+</form>

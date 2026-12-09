@@ -1,0 +1,84 @@
+<h1 class="titulo">Historial de ventas</h1>
+
+<div class="consulta">
+  <mat-form-field appearance="outline" class="campo-fecha" subscriptSizing="dynamic">
+    <mat-label>Fecha</mat-label>
+    <input matInput [matDatepicker]="selectorFecha" [max]="hoy" [formControl]="controlFecha" />
+    <mat-datepicker-toggle matIconSuffix [for]="selectorFecha" />
+    <mat-datepicker #selectorFecha />
+    @if (controlFecha.hasError('required')) {
+      <mat-error>La fecha es obligatoria</mat-error>
+    } @else if (controlFecha.hasError('fechaFutura') || controlFecha.hasError('matDatepickerMax')) {
+      <mat-error>La fecha no puede ser futura</mat-error>
+    } @else if (controlFecha.hasError('matDatepickerParse')) {
+      <mat-error>Ingresa una fecha válida (dd/mm/aaaa)</mat-error>
+    }
+  </mat-form-field>
+
+  <button mat-flat-button type="button" class="consultar" (click)="consultar()">Consultar</button>
+</div>
+
+<div class="tabla-contenedor">
+  <table mat-table [dataSource]="dataSource" class="tabla">
+    <ng-container matColumnDef="numero">
+      <th mat-header-cell *matHeaderCellDef>N.º</th>
+      <td mat-cell *matCellDef="let venta" class="numero">{{ formatearNumeroVenta(venta.id) }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="hora">
+      <th mat-header-cell *matHeaderCellDef>Hora</th>
+      <td mat-cell *matCellDef="let venta" class="hora">{{ venta.fechaHora | date: 'HH:mm' }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="cajero">
+      <th mat-header-cell *matHeaderCellDef>Cajero</th>
+      <td mat-cell *matCellDef="let venta" class="cajero">{{ venta.usuarioNombre }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="total">
+      <th mat-header-cell *matHeaderCellDef>Total</th>
+      <td mat-cell *matCellDef="let venta" class="total">
+        {{ venta.total | currency: 'PEN' : 'S/ ' : '1.2-2' }}
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="estado">
+      <th mat-header-cell *matHeaderCellDef>Estado</th>
+      <td mat-cell *matCellDef="let venta" class="estado">
+        {{ venta.estado }}
+        @if (venta.estado === 'ANULADA' && venta.motivoAnulacion) {
+          <span class="motivo">Motivo: {{ venta.motivoAnulacion }}</span>
+        }
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="acciones">
+      <th mat-header-cell *matHeaderCellDef><span class="solo-lectores">Acciones</span></th>
+      <td mat-cell *matCellDef="let venta">
+        @if (puedeAnular(venta)) {
+          <button mat-button type="button" class="anular" (click)="anular(venta)">Anular</button>
+        } @else {
+          <span class="sin-accion">—</span>
+        }
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+    <tr
+      mat-row
+      *matRowDef="let venta; columns: columnas"
+      [class.anulada]="venta.estado === 'ANULADA'"
+    ></tr>
+  </table>
+
+  @if (!cargando() && ventas().length === 0) {
+    <p class="vacio">No hay ventas registradas en la fecha seleccionada.</p>
+  }
+
+  <mat-paginator
+    [hidden]="!paginadorVisible()"
+    [pageSize]="filasPorPagina"
+    [hidePageSize]="true"
+    aria-label="Paginación de ventas"
+  />
+</div>
