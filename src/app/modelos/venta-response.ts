@@ -7,5 +7,7 @@ export interface VentaResponse {
   total: number;
   estado: EstadoVenta;
   usuarioNombre: string;
+  motivoAnulacion: string | null;
+  fechaAnulacion: string | null;
   detalles: DetalleVentaResponse[];
 }

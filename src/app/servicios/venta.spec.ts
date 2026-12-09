@@ -43,6 +43,16 @@ describe('VentaService', () => {
     peticion.flush({});
   });
 
+  it('debe anular una venta con PATCH a /ventas/{id}/anular y el motivo', () => {
+    servicio.anular(7, 'Error en la cantidad del plato').subscribe();
+
+    const peticion = http.expectOne(`${url}/7/anular`);
+    expect(peticion.request.method).toBe('PATCH');
+    expect(peticion.request.body).toEqual({ motivo: 'Error en la cantidad del plato' });
+    expect(peticion.request.context.get(OMITIR_AVISO_422)).toBeFalse();
+    peticion.flush({});
+  });
+
   it('debe listar las ventas de una fecha con GET a /ventas?fecha=', () => {
     servicio.listarPorFecha('2026-11-22').subscribe();
 

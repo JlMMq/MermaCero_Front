@@ -28,6 +28,8 @@ describe('Caja', () => {
       total,
       estado: 'REGISTRADA',
       usuarioNombre: 'Rosa Quispe',
+      motivoAnulacion: null,
+      fechaAnulacion: null,
       detalles: [
         { id: 1, platoId: 1, platoNombre: 'Ají de gallina', cantidad: 2, precioUnitario: 28, subtotal: 56 }
       ]
