@@ -17,6 +17,14 @@ describe('LoteService', () => {
 
   afterEach(() => http.verify());
 
+  it('debe listar los lotes de un insumo con GET a /lotes?insumoId=', () => {
+    servicio.listarPorInsumo(10).subscribe();
+
+    const peticion = http.expectOne(`${environment.apiUrl}/lotes?insumoId=10`);
+    expect(peticion.request.method).toBe('GET');
+    peticion.flush([]);
+  });
+
   it('debe pedir los lotes por vencer con GET a /lotes/por-vencer?dias=', () => {
     servicio.porVencer(7).subscribe();
 
