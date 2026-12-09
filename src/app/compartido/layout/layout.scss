@@ -1,0 +1,77 @@
+.contenedor {
+  height: 100vh;
+}
+
+.menu {
+  width: 260px;
+  background-color: var(--mat-sys-surface-container);
+  border-right: 1px solid var(--mat-sys-outline-variant);
+}
+
+.menu-contenido {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 16px;
+  box-sizing: border-box;
+}
+
+.marca {
+  margin: 8px 8px 16px;
+  font: var(--mat-sys-headline-small);
+}
+
+.opciones {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+
+.opcion {
+  padding: 12px 16px;
+  border-radius: 8px;
+  color: var(--mat-sys-on-surface);
+  text-decoration: none;
+  font: var(--mat-sys-body-large);
+
+  &:hover {
+    background-color: var(--mat-sys-surface-container-high);
+  }
+
+  &.activa {
+    background-color: var(--mat-sys-surface-container-highest);
+    font-weight: 500;
+  }
+}
+
+.usuario {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding-top: 16px;
+  border-top: 1px solid var(--mat-sys-outline-variant);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.usuario-nombre {
+  color: var(--mat-sys-on-surface);
+  font-weight: 500;
+}
+
+.cerrar-sesion {
+  margin-left: -12px;
+}
+
+.contenido {
+  background-color: var(--mat-sys-surface);
+}
+
+.hamburguesa {
+  margin: 8px 8px 0;
+}
+
+.pagina {
+  padding: 24px;
+}
