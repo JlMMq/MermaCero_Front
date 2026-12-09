@@ -1,0 +1,148 @@
+<h1 class="titulo">Caja · Nueva venta</h1>
+
+@if (resumen(); as venta) {
+  <section class="resumen-venta" aria-label="Resumen de la venta registrada" role="status">
+    <div class="resumen-cabecera">
+      <h2 class="resumen-titulo">Venta registrada</h2>
+      <button mat-button type="button" class="cerrar-resumen" (click)="cerrarResumen()">
+        Cerrar
+      </button>
+    </div>
+    <dl class="resumen-datos">
+      <div>
+        <dt>Fecha y hora</dt>
+        <dd class="resumen-fecha">{{ venta.fechaHora | date: 'dd/MM/yyyy HH:mm' }}</dd>
+      </div>
+      <div>
+        <dt>Atendió</dt>
+        <dd class="resumen-usuario">{{ venta.usuarioNombre }}</dd>
+      </div>
+      <div>
+        <dt>Platos</dt>
+        <dd class="resumen-platos">{{ venta.detalles.length }}</dd>
+      </div>
+      <div>
+        <dt>Total de la venta</dt>
+        <dd class="resumen-total">{{ venta.total | currency: 'PEN' : 'S/ ' : '1.2-2' }}</dd>
+      </div>
+    </dl>
+  </section>
+}
+
+<div class="disposicion">
+  <section class="platos" aria-label="Platos de la carta">
+    <h2 class="subtitulo">Platos</h2>
+
+    <mat-form-field appearance="outline" class="buscador" subscriptSizing="dynamic">
+      <input
+        #cuadroBusqueda
+        matInput
+        type="search"
+        placeholder="Buscar plato..."
+        aria-label="Buscar plato"
+        [value]="filtro()"
+        (input)="buscar(cuadroBusqueda.value)"
+      />
+    </mat-form-field>
+
+    <div class="cuadricula">
+      @for (plato of platosFiltrados(); track plato.id) {
+        <button type="button" class="plato" (click)="agregar(plato)">
+          <span class="plato-nombre">{{ plato.nombre }}</span>
+          <span class="plato-precio">{{ plato.precioVenta | currency: 'PEN' : 'S/ ' : '1.2-2' }}</span>
+        </button>
+      }
+    </div>
+
+    @if (!cargando() && platosFiltrados().length === 0) {
+      <p class="vacio">
+        {{
+          platosDisponibles().length === 0
+            ? 'No hay platos disponibles para la venta.'
+            : 'No hay platos que coincidan con la búsqueda.'
+        }}
+      </p>
+    }
+
+    <p class="nota">
+      Al confirmar, el sistema descuenta los insumos de cada receta usando primero el lote que
+      vence antes.
+    </p>
+  </section>
+
+  <aside class="venta" aria-label="Venta actual">
+    <h2 class="subtitulo">Venta actual</h2>
+
+    @if (pedido().length > 0) {
+      <table class="lineas" aria-label="Platos del pedido">
+        <thead>
+          <tr>
+            <th>Plato</th>
+            <th>Cant.</th>
+            <th>Subtotal</th>
+            <th><span class="solo-lectores">Quitar</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (linea of pedido(); track linea.plato.id) {
+            <tr class="linea">
+              <td class="linea-nombre">{{ linea.plato.nombre }}</td>
+              <td class="cantidad">
+                <button
+                  type="button"
+                  class="menos"
+                  [attr.aria-label]="'Disminuir ' + linea.plato.nombre"
+                  [disabled]="linea.cantidad <= 1"
+                  (click)="cambiarCantidad(linea, -1)"
+                >
+                  −
+                </button>
+                <span class="cantidad-valor">{{ linea.cantidad }}</span>
+                <button
+                  type="button"
+                  class="mas"
+                  [attr.aria-label]="'Aumentar ' + linea.plato.nombre"
+                  (click)="cambiarCantidad(linea, 1)"
+                >
+                  +
+                </button>
+              </td>
+              <td class="subtotal">
+                {{ subtotalLinea(linea) | currency: 'PEN' : 'S/ ' : '1.2-2' }}
+              </td>
+              <td>
+                <button mat-button type="button" class="quitar" (click)="quitar(linea)">
+                  Quitar
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    } @else {
+      <p class="vacio pedido-vacio">Elige platos de la carta para armar la venta.</p>
+    }
+
+    <div class="total">
+      <span class="total-etiqueta">Total</span>
+      <span class="total-valor">{{ totalPrevio() | currency: 'PEN' : 'S/ ' : '1.2-2' }}</span>
+    </div>
+
+    @if (errorStock(); as mensaje) {
+      <div class="error-stock" role="alert">
+        <strong class="error-titulo">No se pudo registrar la venta</strong>
+        <span class="error-mensaje">{{ mensaje }}</span>
+      </div>
+    }
+
+    <button
+      mat-flat-button
+      type="button"
+      class="confirmar"
+      [disabled]="!puedeConfirmar()"
+      (click)="confirmar()"
+    >
+      Confirmar venta
+    </button>
+  </aside>
+</div>
