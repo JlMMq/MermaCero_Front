@@ -45,3 +45,13 @@ export const fechaNoFutura: ValidatorFn = (control: AbstractControl): Validation
 export const almenosUnElemento: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
   return control instanceof FormArray && control.length === 0 ? { sinElementos: true } : null;
 };
+
+export function rangoFechasValido(desde: string, hasta: string): ValidatorFn {
+  return (grupo: AbstractControl): ValidationErrors | null => {
+    const inicio = grupo.get(desde)?.value;
+    const fin = grupo.get(hasta)?.value;
+    const validas =
+      inicio instanceof Date && fin instanceof Date && !isNaN(inicio.getTime()) && !isNaN(fin.getTime());
+    return validas && inicioDelDia(inicio) > inicioDelDia(fin) ? { rangoInvertido: true } : null;
+  };
+}

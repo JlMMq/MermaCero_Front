@@ -1,0 +1,63 @@
+.titulo {
+  margin: 0 0 24px;
+  font: var(--mat-sys-headline-medium);
+}
+
+.subtitulo {
+  margin: 32px 0 12px;
+  font: var(--mat-sys-title-large);
+}
+
+.consulta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.campo-fecha {
+  width: 240px;
+}
+
+.consultar {
+  height: 56px;
+}
+
+.error-rango {
+  margin: 12px 0 0;
+  color: var(--mat-sys-error);
+}
+
+.grafico {
+  position: relative;
+  height: 260px;
+  margin-bottom: 32px;
+}
+
+.tabla-contenedor {
+  overflow-x: auto;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 8px;
+}
+
+.tabla {
+  width: 100%;
+}
+
+.costo {
+  white-space: nowrap;
+}
+
+.total {
+  margin: 16px 0 0;
+  text-align: right;
+  font: var(--mat-sys-title-large);
+  font-weight: 700;
+}
+
+.vacio {
+  margin: 32px 0 0;
+  padding: 24px;
+  text-align: center;
+  color: var(--mat-sys-on-surface-variant);
+}

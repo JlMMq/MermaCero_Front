@@ -1,6 +1,6 @@
-import { FormArray, FormControl } from '@angular/forms';
+import { FormArray, FormControl, FormGroup } from '@angular/forms';
 
-import { almenosUnElemento, fechaNoFutura, fechaNoPasada, maximoDecimales, mayorQueCero, noEnBlanco } from './validadores';
+import { almenosUnElemento, fechaNoFutura, fechaNoPasada, maximoDecimales, mayorQueCero, noEnBlanco, rangoFechasValido } from './validadores';
 
 describe('validadores', () => {
   describe('noEnBlanco', () => {
@@ -122,5 +122,31 @@ describe('validadores', () => {
     it('debe aceptar una lista con al menos un elemento', () => {
       expect(almenosUnElemento(new FormArray([new FormControl(1)]))).toBeNull();
     });
+  });
+});
+
+describe('rangoFechasValido', () => {
+  function grupo(desde: Date | null, hasta: Date | null): FormGroup {
+    return new FormGroup(
+      { desde: new FormControl(desde), hasta: new FormControl(hasta) },
+      { validators: rangoFechasValido('desde', 'hasta') }
+    );
+  }
+
+  it('debe aceptar un rango con desde anterior a hasta', () => {
+    expect(grupo(new Date(2026, 10, 1), new Date(2026, 10, 22)).errors).toBeNull();
+  });
+
+  it('debe aceptar un rango de un solo día', () => {
+    expect(grupo(new Date(2026, 10, 22, 8), new Date(2026, 10, 22, 20)).errors).toBeNull();
+  });
+
+  it('debe rechazar un rango con desde posterior a hasta', () => {
+    expect(grupo(new Date(2026, 10, 23), new Date(2026, 10, 22)).errors).toEqual({ rangoInvertido: true });
+  });
+
+  it('no debe opinar cuando falta alguna fecha', () => {
+    expect(grupo(null, new Date(2026, 10, 22)).errors).toBeNull();
+    expect(grupo(new Date(2026, 10, 1), null).errors).toBeNull();
   });
 });

@@ -1,0 +1,86 @@
+<h1 class="titulo">Reporte de mermas</h1>
+
+<form [formGroup]="formularioRango" (ngSubmit)="consultar()" novalidate class="consulta">
+  <mat-form-field appearance="outline" class="campo-fecha" subscriptSizing="dynamic">
+    <mat-label>Desde</mat-label>
+    <input matInput [matDatepicker]="selectorDesde" [max]="hoy" formControlName="desde" />
+    <mat-datepicker-toggle matIconSuffix [for]="selectorDesde" />
+    <mat-datepicker #selectorDesde />
+    @if (formularioRango.controls.desde.hasError('required')) {
+      <mat-error>La fecha inicial es obligatoria</mat-error>
+    } @else if (
+      formularioRango.controls.desde.hasError('fechaFutura') ||
+      formularioRango.controls.desde.hasError('matDatepickerMax')
+    ) {
+      <mat-error>La fecha no puede ser futura</mat-error>
+    } @else if (formularioRango.controls.desde.hasError('matDatepickerParse')) {
+      <mat-error>Ingresa una fecha válida (dd/mm/aaaa)</mat-error>
+    }
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" class="campo-fecha" subscriptSizing="dynamic">
+    <mat-label>Hasta</mat-label>
+    <input matInput [matDatepicker]="selectorHasta" [max]="hoy" formControlName="hasta" />
+    <mat-datepicker-toggle matIconSuffix [for]="selectorHasta" />
+    <mat-datepicker #selectorHasta />
+    @if (formularioRango.controls.hasta.hasError('required')) {
+      <mat-error>La fecha final es obligatoria</mat-error>
+    } @else if (
+      formularioRango.controls.hasta.hasError('fechaFutura') ||
+      formularioRango.controls.hasta.hasError('matDatepickerMax')
+    ) {
+      <mat-error>La fecha no puede ser futura</mat-error>
+    } @else if (formularioRango.controls.hasta.hasError('matDatepickerParse')) {
+      <mat-error>Ingresa una fecha válida (dd/mm/aaaa)</mat-error>
+    }
+  </mat-form-field>
+
+  <button mat-flat-button type="submit" class="consultar">Consultar</button>
+</form>
+
+@if (formularioRango.hasError('rangoInvertido')) {
+  <p class="error-rango" role="alert">La fecha inicial no puede ser posterior a la final</p>
+}
+
+@if (hayDatos()) {
+  <h2 class="subtitulo">Costo de merma por motivo (S/)</h2>
+  <div class="grafico" role="img" [attr.aria-label]="descripcionGrafico()">
+    <canvas baseChart type="bar" [data]="datosGrafico()" [options]="opcionesGrafico"></canvas>
+  </div>
+
+  <div class="tabla-contenedor">
+    <table mat-table [dataSource]="reporte()!.filas" class="tabla">
+      <ng-container matColumnDef="insumo">
+        <th mat-header-cell *matHeaderCellDef>Insumo</th>
+        <td mat-cell *matCellDef="let fila" class="insumo">{{ fila.insumoNombre }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="motivo">
+        <th mat-header-cell *matHeaderCellDef>Motivo</th>
+        <td mat-cell *matCellDef="let fila" class="motivo">{{ etiquetaMotivo(fila.motivo) }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="cantidad">
+        <th mat-header-cell *matHeaderCellDef>Cantidad</th>
+        <td mat-cell *matCellDef="let fila" class="cantidad">
+          {{ fila.cantidad | number: '1.0-3' }} {{ etiquetaUnidad(fila.unidadMedida) }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="costo">
+        <th mat-header-cell *matHeaderCellDef>Costo (S/)</th>
+        <td mat-cell *matCellDef="let fila" class="costo">{{ fila.costo | number: '1.2-2' }}</td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+      <tr mat-row *matRowDef="let fila; columns: columnas"></tr>
+    </table>
+  </div>
+
+  <p class="total">
+    Total del periodo:
+    <span class="total-valor">{{ reporte()!.costoTotal | currency: 'PEN' : 'S/ ' : '1.2-2' }}</span>
+  </p>
+} @else if (!cargando() && reporte() !== null) {
+  <p class="vacio">No hay mermas registradas en el rango seleccionado.</p>
+}

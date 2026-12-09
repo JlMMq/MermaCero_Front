@@ -1,4 +1,4 @@
-import { formatearFechaIso, hoy, inicioDelDia } from './fechas';
+import { inicioDelMes, formatearFechaIso, hoy, inicioDelDia } from './fechas';
 
 describe('fechas', () => {
   it('debe formatear la fecha local como yyyy-MM-dd sin desfase por zona horaria', () => {
@@ -24,5 +24,11 @@ describe('fechas', () => {
 
     expect(fecha.getDate()).toBe(ahora.getDate());
     expect(fecha.getHours()).toBe(0);
+  });
+});
+
+describe('inicioDelMes', () => {
+  it('debe devolver el primer día del mes de la fecha', () => {
+    expect(inicioDelMes(new Date(2026, 10, 22, 15, 30))).toEqual(new Date(2026, 10, 1));
   });
 });
