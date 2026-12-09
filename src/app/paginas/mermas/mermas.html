@@ -1,0 +1,115 @@
+<h1 class="titulo">Mermas</h1>
+
+<section class="formulario">
+  <h2 class="subtitulo">Registrar merma</h2>
+
+  <form [formGroup]="formularioMerma" (ngSubmit)="registrar()" novalidate class="campos">
+    <mat-form-field appearance="outline" class="campo-insumo">
+      <mat-label>Insumo</mat-label>
+      <mat-select formControlName="insumoId">
+        @for (insumo of insumos(); track insumo.id) {
+          <mat-option [value]="insumo.id">{{ insumo.nombre }}</mat-option>
+        }
+      </mat-select>
+      @if (formularioMerma.controls.insumoId.hasError('required')) {
+        <mat-error>El insumo es obligatorio</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="campo-lote">
+      <mat-label>Lote</mat-label>
+      <mat-select formControlName="loteId">
+        @for (lote of lotes(); track lote.id) {
+          <mat-option [value]="lote.id">{{ textoOpcionLote(lote) }}</mat-option>
+        }
+      </mat-select>
+      @if (sinLotes()) {
+        <mat-hint class="sin-lotes">Este insumo no tiene lotes disponibles.</mat-hint>
+      }
+      @if (formularioMerma.controls.loteId.hasError('required')) {
+        <mat-error>El lote es obligatorio</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="campo-cantidad">
+      <mat-label>Cantidad</mat-label>
+      <input matInput type="number" step="any" formControlName="cantidad" />
+      @if (loteSeleccionado(); as lote) {
+        <mat-hint class="disponible">Disponible: {{ lote.cantidadDisponible | number: '1.0-3' }} {{ unidadLote() }}</mat-hint>
+      }
+      @if (formularioMerma.controls.cantidad.hasError('required')) {
+        <mat-error>La cantidad es obligatoria</mat-error>
+      } @else if (formularioMerma.controls.cantidad.hasError('mayorQueCero')) {
+        <mat-error>La cantidad debe ser mayor que 0</mat-error>
+      } @else if (formularioMerma.controls.cantidad.hasError('maximoDecimales')) {
+        <mat-error>Máximo 3 decimales</mat-error>
+      } @else if (formularioMerma.controls.cantidad.hasError('mayorQueDisponible')) {
+        <mat-error>No puede superar lo disponible del lote</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="campo-motivo">
+      <mat-label>Motivo</mat-label>
+      <mat-select formControlName="motivo">
+        @for (motivo of motivos; track motivo) {
+          <mat-option [value]="motivo">{{ etiquetasMotivo[motivo] }}</mat-option>
+        }
+      </mat-select>
+      @if (formularioMerma.controls.motivo.hasError('required')) {
+        <mat-error>El motivo es obligatorio</mat-error>
+      }
+    </mat-form-field>
+
+    <div class="acciones">
+      <button mat-flat-button type="submit" class="registrar" [disabled]="enviando()">
+        Registrar merma
+      </button>
+    </div>
+  </form>
+</section>
+
+<h2 class="subtitulo">Mermas registradas hoy</h2>
+<div class="tabla-contenedor">
+  <table mat-table [dataSource]="dataSource" class="tabla">
+    <ng-container matColumnDef="insumo">
+      <th mat-header-cell *matHeaderCellDef>Insumo</th>
+      <td mat-cell *matCellDef="let merma" class="insumo">{{ merma.insumoNombre }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="cantidad">
+      <th mat-header-cell *matHeaderCellDef>Cantidad</th>
+      <td mat-cell *matCellDef="let merma" class="cantidad">
+        {{ merma.cantidad | number: '1.0-3' }} {{ etiquetaUnidad(merma.unidadMedida) }}
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="motivo">
+      <th mat-header-cell *matHeaderCellDef>Motivo</th>
+      <td mat-cell *matCellDef="let merma" class="motivo">{{ etiquetaMotivo(merma.motivo) }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="costo">
+      <th mat-header-cell *matHeaderCellDef>Costo (S/)</th>
+      <td mat-cell *matCellDef="let merma" class="costo">{{ merma.costo | number: '1.2-2' }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="usuario">
+      <th mat-header-cell *matHeaderCellDef>Registró</th>
+      <td mat-cell *matCellDef="let merma" class="usuario">{{ merma.usuarioNombre }}</td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+    <tr mat-row *matRowDef="let merma; columns: columnas"></tr>
+  </table>
+
+  @if (!cargandoMermas() && mermas().length === 0) {
+    <p class="vacio">No hay mermas registradas hoy.</p>
+  }
+
+  <mat-paginator
+    [hidden]="!paginadorVisible()"
+    [pageSize]="filasPorPagina"
+    [hidePageSize]="true"
+    aria-label="Paginación de mermas"
+  />
+</div>

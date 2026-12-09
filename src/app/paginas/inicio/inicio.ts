@@ -3,12 +3,12 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { MatTableModule } from '@angular/material/table';
 import { forkJoin } from 'rxjs';
 
+import { estaVencido, formatearNumeroLote } from '../../compartido/utilidades/lotes';
 import { InsumoResponse } from '../../modelos/insumo-response';
 import { LoteResponse } from '../../modelos/lote-response';
 import { ETIQUETAS_UNIDAD, UnidadMedida } from '../../modelos/unidad-medida';
 import { InsumoService } from '../../servicios/insumo';
 import { LoteService } from '../../servicios/lote';
-import { estaVencido, formatearNumeroLote } from './vencimiento';
 
 const DIAS_POR_VENCER = 7;
 
