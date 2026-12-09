@@ -16,7 +16,7 @@ import { InsumoResponse } from '../../modelos/insumo-response';
 import { ETIQUETAS_UNIDAD, UnidadMedida } from '../../modelos/unidad-medida';
 import { InsumoService } from '../../servicios/insumo';
 import { DialogoInsumo } from './dialogo-insumo/dialogo-insumo';
-import { filtrarPorNombre } from './filtro-insumos';
+import { filtrarPorNombre } from '../../compartido/utilidades/filtro';
 import { tieneStockBajo } from './stock-bajo';
 
 const FILAS_POR_PAGINA = 10;
