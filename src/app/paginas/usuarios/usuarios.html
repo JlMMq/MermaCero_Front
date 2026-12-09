@@ -1,0 +1,61 @@
+<h1 class="titulo">Usuarios</h1>
+
+<div class="barra">
+  <button mat-flat-button type="button" class="nuevo" (click)="nuevoUsuario()">
+    + Nuevo usuario
+  </button>
+</div>
+
+<div class="tabla-contenedor">
+  <table mat-table [dataSource]="dataSource" class="tabla">
+    <ng-container matColumnDef="nombre">
+      <th mat-header-cell *matHeaderCellDef>Nombre</th>
+      <td mat-cell *matCellDef="let usuario" class="nombre">{{ usuario.nombre }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="email">
+      <th mat-header-cell *matHeaderCellDef>Correo</th>
+      <td mat-cell *matCellDef="let usuario" class="email">{{ usuario.email }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="rol">
+      <th mat-header-cell *matHeaderCellDef>Rol</th>
+      <td mat-cell *matCellDef="let usuario" class="rol">{{ etiquetaRol(usuario.rol) }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="estado">
+      <th mat-header-cell *matHeaderCellDef>Estado</th>
+      <td mat-cell *matCellDef="let usuario" class="estado">
+        {{ usuario.activo ? 'Activo' : 'Inactivo' }}
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="acciones">
+      <th mat-header-cell *matHeaderCellDef>Acciones</th>
+      <td mat-cell *matCellDef="let usuario">
+        <button mat-button type="button" class="editar" (click)="editar(usuario)">Editar</button>
+        <button mat-button type="button" class="estado-accion" (click)="cambiarEstado(usuario)">
+          {{ usuario.activo ? 'Desactivar' : 'Activar' }}
+        </button>
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+    <tr
+      mat-row
+      *matRowDef="let usuario; columns: columnas"
+      [class.inactivo]="!usuario.activo"
+    ></tr>
+  </table>
+
+  @if (!cargando() && usuarios().length === 0) {
+    <p class="vacio">No hay usuarios registrados.</p>
+  }
+
+  <mat-paginator
+    [hidden]="!paginadorVisible()"
+    [pageSize]="filasPorPagina"
+    [hidePageSize]="true"
+    aria-label="Paginación de usuarios"
+  />
+</div>

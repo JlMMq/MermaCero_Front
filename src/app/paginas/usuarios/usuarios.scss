@@ -1,0 +1,31 @@
+.titulo {
+  margin: 0 0 24px;
+  font: var(--mat-sys-headline-medium);
+}
+
+.barra {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 24px;
+}
+
+.tabla-contenedor {
+  overflow-x: auto;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 8px;
+}
+
+.tabla {
+  width: 100%;
+}
+
+.inactivo {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.vacio {
+  margin: 0;
+  padding: 24px;
+  text-align: center;
+  color: var(--mat-sys-on-surface-variant);
+}
