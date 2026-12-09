@@ -1,0 +1,90 @@
+<h1 class="titulo">Inicio</h1>
+
+<section class="tarjetas">
+  <article class="tarjeta tarjeta-stock">
+    <p class="tarjeta-titulo">Insumos bajo stock mínimo</p>
+    <p class="tarjeta-valor">{{ alertas().length }}</p>
+  </article>
+
+  <article class="tarjeta tarjeta-lotes">
+    <p class="tarjeta-titulo">Lotes que vencen en {{ diasPorVencer }} días</p>
+    <p class="tarjeta-valor">{{ lotes().length }}</p>
+  </article>
+
+  <div class="espacio-merma" aria-hidden="true"></div>
+</section>
+
+<h2 class="subtitulo">Alertas de stock</h2>
+<div class="tabla-contenedor alertas">
+  <table mat-table [dataSource]="alertas()" class="tabla">
+    <ng-container matColumnDef="insumo">
+      <th mat-header-cell *matHeaderCellDef>Insumo</th>
+      <td mat-cell *matCellDef="let insumo">{{ insumo.nombre }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="stock">
+      <th mat-header-cell *matHeaderCellDef>Stock</th>
+      <td mat-cell *matCellDef="let insumo" class="stock">{{ insumo.stockActual | number: '1.0-3' }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="minimo">
+      <th mat-header-cell *matHeaderCellDef>Mínimo</th>
+      <td mat-cell *matCellDef="let insumo">{{ insumo.stockMinimo | number: '1.0-3' }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="unidad">
+      <th mat-header-cell *matHeaderCellDef>Unidad</th>
+      <td mat-cell *matCellDef="let insumo">{{ etiquetaUnidad(insumo.unidadMedida) }}</td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="columnasAlertas"></tr>
+    <tr mat-row *matRowDef="let insumo; columns: columnasAlertas" class="fila-alerta"></tr>
+  </table>
+
+  @if (!cargando() && alertas().length === 0) {
+    <p class="vacio vacio-alertas">No hay insumos bajo el stock mínimo.</p>
+  }
+</div>
+
+<h2 class="subtitulo">Lotes por vencer</h2>
+<div class="tabla-contenedor por-vencer">
+  <table mat-table [dataSource]="lotes()" class="tabla">
+    <ng-container matColumnDef="lote">
+      <th mat-header-cell *matHeaderCellDef>Lote</th>
+      <td mat-cell *matCellDef="let lote" class="numero">{{ formatearNumeroLote(lote.id) }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="insumo">
+      <th mat-header-cell *matHeaderCellDef>Insumo</th>
+      <td mat-cell *matCellDef="let lote" class="insumo">{{ lote.insumoNombre }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="cantidad">
+      <th mat-header-cell *matHeaderCellDef>Cantidad</th>
+      <td mat-cell *matCellDef="let lote" class="cantidad">
+        {{ lote.cantidadDisponible | number: '1.0-3' }} {{ etiquetaUnidad(lote.unidadMedida) }}
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="vence">
+      <th mat-header-cell *matHeaderCellDef>Vence</th>
+      <td mat-cell *matCellDef="let lote" class="vence">
+        {{ lote.fechaVencimiento | date: 'dd/MM/yyyy' }}
+        @if (estaVencido(lote)) {
+          <span class="etiqueta-vencido">Vencido</span>
+        }
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="columnasLotes"></tr>
+    <tr
+      mat-row
+      *matRowDef="let lote; columns: columnasLotes"
+      [class.vencido]="estaVencido(lote)"
+    ></tr>
+  </table>
+
+  @if (!cargando() && lotes().length === 0) {
+    <p class="vacio vacio-lotes">No hay lotes por vencer en los próximos {{ diasPorVencer }} días.</p>
+  }
+</div>

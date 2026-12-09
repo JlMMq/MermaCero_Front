@@ -1,0 +1,73 @@
+.titulo {
+  margin: 0 0 24px;
+  font: var(--mat-sys-headline-medium);
+}
+
+.subtitulo {
+  margin: 32px 0 12px;
+  font: var(--mat-sys-title-large);
+}
+
+.tarjetas {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.tarjeta {
+  padding: 20px 24px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 12px;
+}
+
+.tarjeta-titulo {
+  margin: 0 0 16px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.tarjeta-valor {
+  margin: 0;
+  font: var(--mat-sys-display-small);
+  font-weight: 700;
+}
+
+.tabla-contenedor {
+  overflow-x: auto;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 8px;
+}
+
+.tabla {
+  width: 100%;
+}
+
+.stock {
+  font-weight: 700;
+}
+
+.vencido {
+  background-color: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+}
+
+.etiqueta-vencido {
+  margin-left: 8px;
+  font-weight: 700;
+}
+
+.vacio {
+  margin: 0;
+  padding: 24px;
+  text-align: center;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+@media (max-width: 960px) {
+  .tarjetas {
+    grid-template-columns: 1fr;
+  }
+
+  .espacio-merma {
+    display: none;
+  }
+}
