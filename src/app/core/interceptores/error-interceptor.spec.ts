@@ -1,4 +1,4 @@
-import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpClient, HttpContext, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -6,6 +6,7 @@ import { Router } from '@angular/router';
 
 import { environment } from '../../../environments/environment';
 import { AuthService } from '../autenticacion/auth';
+import { OMITIR_AVISO_422 } from './contexto-http';
 import { errorInterceptor } from './error-interceptor';
 
 describe('errorInterceptor', () => {
@@ -88,5 +89,46 @@ describe('errorInterceptor', () => {
     expect(snackBar.open).not.toHaveBeenCalled();
     expect(router.navigate).not.toHaveBeenCalled();
     expect(authService.cerrarSesion).not.toHaveBeenCalled();
+  });
+
+  describe('con el aviso del 422 omitido', () => {
+    function fallarOmitiendo(estado: number): void {
+      const url = `${environment.apiUrl}/ventas`;
+      const contexto = new HttpContext().set(OMITIR_AVISO_422, true);
+      http.post(url, {}, { context: contexto }).subscribe({ error: () => undefined });
+      controlador
+        .expectOne(url)
+        .flush({ mensaje: 'Stock insuficiente' }, { status: estado, statusText: 'Error' });
+    }
+
+    it('no debe mostrar el snackbar ante un 422', () => {
+      fallarOmitiendo(422);
+
+      expect(snackBar.open).not.toHaveBeenCalled();
+      expect(authService.cerrarSesion).not.toHaveBeenCalled();
+    });
+
+    it('debe seguir mostrando el snackbar ante otros errores', () => {
+      fallarOmitiendo(400);
+
+      expect(snackBar.open).toHaveBeenCalledWith('Stock insuficiente', 'Cerrar', jasmine.any(Object));
+    });
+
+    it('debe seguir cerrando la sesión ante un 401', () => {
+      fallarOmitiendo(401);
+
+      expect(authService.cerrarSesion).toHaveBeenCalled();
+      expect(router.navigate).toHaveBeenCalledWith(['/login']);
+    });
+  });
+
+  it('debe mostrar el snackbar ante un 422 cuando no se pidió omitirlo', () => {
+    fallar(`${environment.apiUrl}/insumos/3`, 422, { mensaje: 'No se puede eliminar el insumo.' });
+
+    expect(snackBar.open).toHaveBeenCalledWith(
+      'No se puede eliminar el insumo.',
+      'Cerrar',
+      jasmine.any(Object)
+    );
   });
 });

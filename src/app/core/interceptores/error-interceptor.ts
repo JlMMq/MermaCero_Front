@@ -7,6 +7,7 @@ import { catchError, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { ErrorResponse } from '../../modelos/error-response';
 import { AuthService } from '../autenticacion/auth';
+import { OMITIR_AVISO_422 } from './contexto-http';
 
 const MENSAJE_SIN_PERMISOS = 'No tienes permisos para esta operación.';
 const MENSAJE_SIN_CONEXION = 'No se pudo conectar con el servidor.';
@@ -17,10 +18,15 @@ export const errorInterceptor: HttpInterceptorFn = (peticion, siguiente) => {
   const router = inject(Router);
   const snackBar = inject(MatSnackBar);
   const esLogin = peticion.url === `${environment.apiUrl}/auth/login`;
+  const omitirAviso422 = peticion.context.get(OMITIR_AVISO_422);
 
   return siguiente(peticion).pipe(
     catchError((error: HttpErrorResponse) => {
       if (esLogin && error.status !== 0) {
+        return throwError(() => error);
+      }
+
+      if (error.status === 422 && omitirAviso422) {
         return throwError(() => error);
       }
 
