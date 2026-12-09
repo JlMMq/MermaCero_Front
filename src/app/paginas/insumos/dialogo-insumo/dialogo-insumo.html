@@ -1,0 +1,54 @@
+<form [formGroup]="formularioInsumo" (ngSubmit)="guardar()" novalidate>
+  <h2 mat-dialog-title>{{ esEdicion ? 'Editar insumo' : 'Nuevo insumo' }}</h2>
+
+  <mat-dialog-content class="contenido">
+    <mat-form-field appearance="outline">
+      <mat-label>Nombre</mat-label>
+      <input matInput formControlName="nombre" maxlength="100" />
+      @if (formularioInsumo.controls.nombre.hasError('required')) {
+        <mat-error>El nombre es obligatorio</mat-error>
+      } @else if (formularioInsumo.controls.nombre.hasError('maxlength')) {
+        <mat-error>El nombre admite hasta 100 caracteres</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Categoría</mat-label>
+      <input matInput formControlName="categoria" maxlength="50" />
+      @if (formularioInsumo.controls.categoria.hasError('required')) {
+        <mat-error>La categoría es obligatoria</mat-error>
+      } @else if (formularioInsumo.controls.categoria.hasError('maxlength')) {
+        <mat-error>La categoría admite hasta 50 caracteres</mat-error>
+      }
+    </mat-form-field>
+
+    <div class="fila">
+      <mat-form-field appearance="outline">
+        <mat-label>Unidad</mat-label>
+        <mat-select formControlName="unidadMedida">
+          @for (unidad of unidades; track unidad) {
+            <mat-option [value]="unidad">{{ etiquetasUnidad[unidad] }}</mat-option>
+          }
+        </mat-select>
+        @if (formularioInsumo.controls.unidadMedida.hasError('required')) {
+          <mat-error>La unidad es obligatoria</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Stock mínimo</mat-label>
+        <input matInput type="number" min="0" step="0.001" formControlName="stockMinimo" />
+        @if (formularioInsumo.controls.stockMinimo.hasError('required')) {
+          <mat-error>El stock mínimo es obligatorio</mat-error>
+        } @else if (formularioInsumo.controls.stockMinimo.hasError('min')) {
+          <mat-error>El stock mínimo no puede ser negativo</mat-error>
+        }
+      </mat-form-field>
+    </div>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-stroked-button type="button" [mat-dialog-close]="false">Cancelar</button>
+    <button mat-flat-button type="submit" [disabled]="cargando()">Guardar</button>
+  </mat-dialog-actions>
+</form>
