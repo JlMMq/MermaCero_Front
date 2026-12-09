@@ -1,0 +1,94 @@
+.titulo {
+  margin: 0 0 24px;
+  font: var(--mat-sys-headline-medium);
+}
+
+.disposicion {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.buscador {
+  flex: 1;
+  max-width: 360px;
+}
+
+.nuevo {
+  height: 48px;
+}
+
+.tabla-contenedor {
+  overflow-x: auto;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 8px;
+}
+
+.tabla {
+  width: 100%;
+}
+
+.fila {
+  cursor: pointer;
+
+  &:hover {
+    background-color: var(--mat-sys-surface-container-low);
+  }
+
+  &.seleccionada {
+    background-color: var(--mat-sys-surface-container-highest);
+    font-weight: 700;
+  }
+}
+
+.precio {
+  white-space: nowrap;
+}
+
+.inactivo {
+  margin-left: 8px;
+  padding: 2px 8px;
+  border: 1px solid var(--mat-sys-outline);
+  border-radius: 12px;
+  font: var(--mat-sys-label-small);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.vacio {
+  margin: 0;
+  padding: 24px;
+  text-align: center;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.panel-receta {
+  min-height: 240px;
+  padding: 24px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 12px;
+}
+
+.panel-titulo {
+  margin: 0 0 8px;
+  font: var(--mat-sys-title-large);
+}
+
+.panel-mensaje {
+  margin: 0;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+@media (max-width: 960px) {
+  .disposicion {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

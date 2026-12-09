@@ -1,0 +1,101 @@
+<h1 class="titulo">Carta y recetas</h1>
+
+<div class="disposicion">
+  <section class="carta" aria-label="Platos de la carta">
+    <div class="barra">
+      <mat-form-field appearance="outline" class="buscador" subscriptSizing="dynamic">
+        <input
+          #cuadroBusqueda
+          matInput
+          type="search"
+          placeholder="Buscar plato..."
+          aria-label="Buscar plato"
+          [value]="filtro()"
+          (input)="buscar(cuadroBusqueda.value)"
+        />
+      </mat-form-field>
+
+      <button mat-flat-button type="button" class="nuevo" (click)="nuevoPlato()">
+        + Nuevo plato
+      </button>
+    </div>
+
+    <div class="tabla-contenedor">
+      <table mat-table matSort [dataSource]="dataSource" class="tabla">
+        <ng-container matColumnDef="nombre">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Plato</th>
+          <td mat-cell *matCellDef="let plato">
+            {{ plato.nombre }}
+            @if (!plato.activo) {
+              <span class="inactivo">Inactivo</span>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="categoria">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Categoría</th>
+          <td mat-cell *matCellDef="let plato">{{ plato.categoria }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="precioVenta">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Precio</th>
+          <td mat-cell *matCellDef="let plato" class="precio">
+            {{ plato.precioVenta | currency: 'PEN' : 'S/ ' : '1.2-2' }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="acciones">
+          <th mat-header-cell *matHeaderCellDef>Acciones</th>
+          <td mat-cell *matCellDef="let plato">
+            <button
+              mat-button
+              type="button"
+              class="editar"
+              (click)="editar(plato); $event.stopPropagation()"
+            >
+              Editar
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+        <tr
+          mat-row
+          *matRowDef="let plato; columns: columnas"
+          class="fila"
+          tabindex="0"
+          [class.seleccionada]="estaSeleccionado(plato)"
+          [attr.aria-selected]="estaSeleccionado(plato)"
+          (click)="seleccionar(plato)"
+          (keydown.enter)="seleccionar(plato)"
+        ></tr>
+      </table>
+
+      @if (!cargando() && platosFiltrados().length === 0) {
+        <p class="vacio">
+          {{
+            platos().length === 0
+              ? 'No hay platos registrados.'
+              : 'No hay platos que coincidan con la búsqueda.'
+          }}
+        </p>
+      }
+
+      <mat-paginator
+        [hidden]="!paginadorVisible()"
+        [pageSize]="filasPorPagina"
+        [hidePageSize]="true"
+        aria-label="Paginación de platos"
+      />
+    </div>
+  </section>
+
+  <aside class="panel-receta" aria-label="Receta del plato">
+    @if (platoSeleccionado(); as plato) {
+      <h2 class="panel-titulo">Receta: {{ plato.nombre }}</h2>
+      <p class="panel-mensaje">Este plato aún no tiene receta registrada.</p>
+    } @else {
+      <p class="panel-mensaje">Selecciona un plato para ver su receta.</p>
+    }
+  </aside>
+</div>
