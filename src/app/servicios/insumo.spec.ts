@@ -25,6 +25,14 @@ describe('InsumoService', () => {
 
   afterEach(() => http.verify());
 
+  it('debe pedir las alertas de stock con GET a /insumos/alertas-stock', () => {
+    servicio.alertasStock().subscribe();
+
+    const peticion = http.expectOne(`${url}/alertas-stock`);
+    expect(peticion.request.method).toBe('GET');
+    peticion.flush([]);
+  });
+
   it('debe listar los insumos con GET a /insumos', () => {
     servicio.listar().subscribe();
 

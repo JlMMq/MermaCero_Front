@@ -15,6 +15,10 @@ export class InsumoService {
     return this.http.get<InsumoResponse[]>(this.url);
   }
 
+  alertasStock(): Observable<InsumoResponse[]> {
+    return this.http.get<InsumoResponse[]>(`${this.url}/alertas-stock`);
+  }
+
   buscarPorId(id: number): Observable<InsumoResponse> {
     return this.http.get<InsumoResponse>(`${this.url}/${id}`);
   }
