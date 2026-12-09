@@ -11,7 +11,14 @@
     <p class="tarjeta-valor">{{ lotes().length }}</p>
   </article>
 
-  <div class="espacio-merma" aria-hidden="true"></div>
+  <article class="tarjeta tarjeta-merma">
+    <p class="tarjeta-titulo">Merma del mes</p>
+    <p class="tarjeta-valor">
+      @if (mermaDelMes() !== null) {
+        {{ mermaDelMes() | currency: 'PEN' : 'S/ ' : '1.2-2' }}
+      }
+    </p>
+  </article>
 </section>
 
 <h2 class="subtitulo">Alertas de stock</h2>

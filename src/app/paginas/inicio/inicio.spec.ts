@@ -5,6 +5,7 @@ import { InsumoResponse } from '../../modelos/insumo-response';
 import { LoteResponse } from '../../modelos/lote-response';
 import { InsumoService } from '../../servicios/insumo';
 import { LoteService } from '../../servicios/lote';
+import { ReporteService } from '../../servicios/reporte';
 import { Inicio } from './inicio';
 
 describe('Inicio', () => {
@@ -22,17 +23,23 @@ describe('Inicio', () => {
   let fixture: ComponentFixture<Inicio>;
   let insumoService: jasmine.SpyObj<InsumoService>;
   let loteService: jasmine.SpyObj<LoteService>;
+  let reporteService: jasmine.SpyObj<ReporteService>;
 
   async function crear(a: InsumoResponse[] = alertas, l: LoteResponse[] = lotes): Promise<void> {
     insumoService = jasmine.createSpyObj<InsumoService>('InsumoService', ['alertasStock']);
     insumoService.alertasStock.and.returnValue(of(a));
     loteService = jasmine.createSpyObj<LoteService>('LoteService', ['porVencer']);
     loteService.porVencer.and.returnValue(of(l));
+    reporteService = jasmine.createSpyObj<ReporteService>('ReporteService', ['resumenMermasMesActual']);
+    reporteService.resumenMermasMesActual.and.returnValue(
+      of({ anio: 2026, mes: 11, costoTotal: 412.5, cantidadMermas: 9 })
+    );
     await TestBed.configureTestingModule({
       imports: [Inicio],
       providers: [
         { provide: InsumoService, useValue: insumoService },
-        { provide: LoteService, useValue: loteService }
+        { provide: LoteService, useValue: loteService },
+        { provide: ReporteService, useValue: reporteService }
       ]
     }).compileComponents();
     fixture = TestBed.createComponent(Inicio);
@@ -74,13 +81,25 @@ describe('Inicio', () => {
     );
   });
 
-  it('debe dejar el espacio de la merma del mes sin datos ni texto', async () => {
+  it('debe mostrar en la tarjeta Merma del mes el costo total del mes actual', async () => {
     await crear();
 
-    const espacio = elemento().querySelector('.espacio-merma')!;
+    expect(reporteService.resumenMermasMesActual).toHaveBeenCalledTimes(1);
+    expect(elemento().querySelector('.tarjeta-merma .tarjeta-titulo')?.textContent).toContain('Merma del mes');
+    expect(elemento().querySelector('.tarjeta-merma .tarjeta-valor')?.textContent?.trim()).toBe('S/ 412.50');
+  });
 
-    expect(espacio.textContent?.trim()).toBe('');
-    expect(elemento().textContent).not.toContain('Merma del mes');
+  it('debe mostrar S/ 0.00 en la tarjeta cuando el mes no tiene mermas', async () => {
+    reporteService = jasmine.createSpyObj<ReporteService>('ReporteService', ['resumenMermasMesActual']);
+    await crear();
+    reporteService.resumenMermasMesActual.and.returnValue(
+      of({ anio: 2026, mes: 11, costoTotal: 0, cantidadMermas: 0 })
+    );
+    fixture.componentInstance.ngOnInit();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(elemento().querySelector('.tarjeta-merma .tarjeta-valor')?.textContent?.trim()).toBe('S/ 0.00');
   });
 
   it('debe mostrar insumo, stock, mínimo y unidad de cada alerta', async () => {
