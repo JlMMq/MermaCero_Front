@@ -1,6 +1,6 @@
-import { FormControl } from '@angular/forms';
+import { FormArray, FormControl } from '@angular/forms';
 
-import { maximoDecimales, mayorQueCero, noEnBlanco } from './validadores';
+import { almenosUnElemento, fechaNoFutura, fechaNoPasada, maximoDecimales, mayorQueCero, noEnBlanco } from './validadores';
 
 describe('validadores', () => {
   describe('noEnBlanco', () => {
@@ -65,6 +65,62 @@ describe('validadores', () => {
 
     it('debe ignorar un valor vacío', () => {
       expect(maximoDecimales(2)(new FormControl(null))).toBeNull();
+    });
+  });
+
+  describe('fechaNoPasada', () => {
+    function diasDesdeHoy(dias: number): Date {
+      const ahora = new Date();
+      return new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate() + dias, 18, 30);
+    }
+
+    it('debe rechazar una fecha anterior a hoy', () => {
+      expect(fechaNoPasada(new FormControl(diasDesdeHoy(-1)))).toEqual({ fechaPasada: true });
+    });
+
+    it('debe aceptar hoy aunque la hora ya haya pasado', () => {
+      expect(fechaNoPasada(new FormControl(diasDesdeHoy(0)))).toBeNull();
+    });
+
+    it('debe aceptar una fecha futura', () => {
+      expect(fechaNoPasada(new FormControl(diasDesdeHoy(30)))).toBeNull();
+    });
+
+    it('debe ignorar un valor vacío', () => {
+      expect(fechaNoPasada(new FormControl(null))).toBeNull();
+    });
+  });
+
+  describe('fechaNoFutura', () => {
+    function diasDesdeHoy(dias: number): Date {
+      const ahora = new Date();
+      return new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate() + dias, 6, 0);
+    }
+
+    it('debe rechazar una fecha posterior a hoy', () => {
+      expect(fechaNoFutura(new FormControl(diasDesdeHoy(1)))).toEqual({ fechaFutura: true });
+    });
+
+    it('debe aceptar hoy', () => {
+      expect(fechaNoFutura(new FormControl(diasDesdeHoy(0)))).toBeNull();
+    });
+
+    it('debe aceptar una fecha pasada', () => {
+      expect(fechaNoFutura(new FormControl(diasDesdeHoy(-10)))).toBeNull();
+    });
+
+    it('debe ignorar un valor vacío', () => {
+      expect(fechaNoFutura(new FormControl(null))).toBeNull();
+    });
+  });
+
+  describe('almenosUnElemento', () => {
+    it('debe rechazar una lista vacía', () => {
+      expect(almenosUnElemento(new FormArray([]))).toEqual({ sinElementos: true });
+    });
+
+    it('debe aceptar una lista con al menos un elemento', () => {
+      expect(almenosUnElemento(new FormArray([new FormControl(1)]))).toBeNull();
     });
   });
 });

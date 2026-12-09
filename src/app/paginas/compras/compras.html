@@ -1,0 +1,186 @@
+<h1 class="titulo">Registrar compra</h1>
+
+@if (resumen(); as compra) {
+  <section class="resumen-compra" aria-label="Resumen de la compra registrada" role="status">
+    <div class="resumen-cabecera">
+      <h2 class="resumen-titulo">Compra registrada</h2>
+      <button mat-button type="button" class="cerrar-resumen" (click)="cerrarResumen()">
+        Cerrar
+      </button>
+    </div>
+    <dl class="resumen-datos">
+      <div>
+        <dt>Proveedor</dt>
+        <dd class="resumen-proveedor">{{ compra.proveedorRazonSocial }}</dd>
+      </div>
+      <div>
+        <dt>Fecha</dt>
+        <dd class="resumen-fecha">{{ compra.fecha | date: 'dd/MM/yyyy' }}</dd>
+      </div>
+      <div>
+        <dt>Lotes</dt>
+        <dd class="resumen-lotes">{{ compra.lotes.length }}</dd>
+      </div>
+      <div>
+        <dt>Total de la compra</dt>
+        <dd class="resumen-total">{{ compra.total | currency: 'PEN' : 'S/ ' : '1.2-2' }}</dd>
+      </div>
+    </dl>
+  </section>
+}
+
+<form [formGroup]="formularioCompra" (ngSubmit)="registrar()" novalidate>
+  <div class="cabecera">
+    <mat-form-field appearance="outline" class="campo-proveedor">
+      <mat-label>Proveedor (RUC / razón social)</mat-label>
+      <mat-select formControlName="proveedorId">
+        @for (proveedor of proveedores(); track proveedor.id) {
+          <mat-option [value]="proveedor.id">
+            {{ proveedor.ruc }} · {{ proveedor.razonSocial }}
+          </mat-option>
+        }
+      </mat-select>
+      @if (formularioCompra.controls.proveedorId.hasError('required')) {
+        <mat-error>Selecciona un proveedor</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="campo-fecha">
+      <mat-label>Fecha</mat-label>
+      <input matInput [matDatepicker]="selectorFecha" [max]="hoy" formControlName="fecha" />
+      <mat-datepicker-toggle matIconSuffix [for]="selectorFecha" />
+      <mat-datepicker #selectorFecha />
+      @if (formularioCompra.controls.fecha.hasError('required')) {
+        <mat-error>La fecha es obligatoria</mat-error>
+      } @else if (
+        formularioCompra.controls.fecha.hasError('fechaFutura') ||
+        formularioCompra.controls.fecha.hasError('matDatepickerMax')
+      ) {
+        <mat-error>La fecha de compra no puede ser futura</mat-error>
+      } @else if (formularioCompra.controls.fecha.hasError('matDatepickerParse')) {
+        <mat-error>Ingresa una fecha válida (dd/mm/aaaa)</mat-error>
+      }
+    </mat-form-field>
+
+    <button mat-stroked-button type="button" class="nuevo-proveedor" (click)="nuevoProveedor()">
+      + Proveedor
+    </button>
+  </div>
+
+  <h2 class="subtitulo">Lotes de la compra</h2>
+
+  <div class="tabla-contenedor">
+    <table class="lotes" aria-label="Lotes de la compra">
+      <thead>
+        <tr>
+          <th>Insumo</th>
+          <th>Cantidad</th>
+          <th>Costo unit. (S/)</th>
+          <th>Vencimiento</th>
+          <th><span class="solo-lectores">Quitar</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (fila of lotes.controls; track fila; let indice = $index) {
+          <tr [formGroup]="fila" class="fila-lote">
+            <td>
+              <mat-form-field appearance="outline" subscriptSizing="dynamic" class="campo-insumo">
+                <mat-label>Insumo</mat-label>
+                <mat-select formControlName="insumoId">
+                  @for (insumo of insumos(); track insumo.id) {
+                    <mat-option [value]="insumo.id">{{ insumo.nombre }}</mat-option>
+                  }
+                </mat-select>
+                @if (fila.controls.insumoId.hasError('required')) {
+                  <mat-error>Obligatorio</mat-error>
+                }
+              </mat-form-field>
+            </td>
+            <td>
+              <mat-form-field appearance="outline" subscriptSizing="dynamic" class="campo-cantidad">
+                <mat-label>Cantidad</mat-label>
+                <input matInput type="number" min="0" step="0.001" formControlName="cantidad" />
+                <span matTextSuffix class="unidad">{{ etiquetaUnidad(fila) }}</span>
+                @if (fila.controls.cantidad.hasError('required')) {
+                  <mat-error>Obligatoria</mat-error>
+                } @else if (fila.controls.cantidad.hasError('mayorQueCero')) {
+                  <mat-error>Mayor que 0</mat-error>
+                } @else if (fila.controls.cantidad.hasError('maximoDecimales')) {
+                  <mat-error>Máx. 3 decimales</mat-error>
+                }
+              </mat-form-field>
+            </td>
+            <td>
+              <mat-form-field appearance="outline" subscriptSizing="dynamic" class="campo-costo">
+                <mat-label>Costo unit.</mat-label>
+                <input matInput type="number" min="0" step="0.0001" formControlName="costoUnitario" />
+                @if (fila.controls.costoUnitario.hasError('required')) {
+                  <mat-error>Obligatorio</mat-error>
+                } @else if (fila.controls.costoUnitario.hasError('mayorQueCero')) {
+                  <mat-error>Mayor que 0</mat-error>
+                } @else if (fila.controls.costoUnitario.hasError('maximoDecimales')) {
+                  <mat-error>Máx. 4 decimales</mat-error>
+                }
+              </mat-form-field>
+            </td>
+            <td>
+              <mat-form-field appearance="outline" subscriptSizing="dynamic" class="campo-vencimiento">
+                <mat-label>Vencimiento</mat-label>
+                <input
+                  matInput
+                  [matDatepicker]="selectorVencimiento"
+                  [min]="hoy"
+                  formControlName="fechaVencimiento"
+                />
+                <mat-datepicker-toggle matIconSuffix [for]="selectorVencimiento" />
+                <mat-datepicker #selectorVencimiento />
+                @if (fila.controls.fechaVencimiento.hasError('required')) {
+                  <mat-error>Obligatorio</mat-error>
+                } @else if (
+                  fila.controls.fechaVencimiento.hasError('fechaPasada') ||
+                  fila.controls.fechaVencimiento.hasError('matDatepickerMin')
+                ) {
+                  <mat-error>No puede ser pasada</mat-error>
+                } @else if (fila.controls.fechaVencimiento.hasError('matDatepickerParse')) {
+                  <mat-error>Fecha inválida</mat-error>
+                }
+              </mat-form-field>
+            </td>
+            <td>
+              <button
+                mat-button
+                type="button"
+                class="quitar"
+                aria-label="Quitar lote"
+                (click)="quitarLote(indice)"
+              >
+                Quitar
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    @if (lotes.length === 0) {
+      <p class="sin-lotes">Agrega al menos un lote a la compra.</p>
+    }
+  </div>
+
+  <div class="pie">
+    <button mat-stroked-button type="button" class="agregar-lote" (click)="agregarLote()">
+      + Agregar lote
+    </button>
+
+    <div class="total">
+      <span class="total-etiqueta">Total de la compra</span>
+      <span class="total-valor">{{ totalVistaPrevia() | currency: 'PEN' : 'S/ ' : '1.2-2' }}</span>
+    </div>
+  </div>
+
+  <div class="acciones">
+    <button mat-flat-button type="submit" class="registrar" [disabled]="!puedeRegistrar()">
+      Registrar compra
+    </button>
+  </div>
+</form>

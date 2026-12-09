@@ -1,4 +1,6 @@
-import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
+import { AbstractControl, FormArray, ValidationErrors, ValidatorFn } from '@angular/forms';
+
+import { hoy, inicioDelDia } from './fechas';
 
 const TOLERANCIA_DECIMAL = 1e-9;
 
@@ -25,3 +27,21 @@ export function maximoDecimales(maximo: number): ValidatorFn {
       : { maximoDecimales: { maximo } };
   };
 }
+
+export const fechaNoPasada: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
+  const valor = control.value;
+  return valor instanceof Date && !isNaN(valor.getTime()) && inicioDelDia(valor) < hoy()
+    ? { fechaPasada: true }
+    : null;
+};
+
+export const fechaNoFutura: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
+  const valor = control.value;
+  return valor instanceof Date && !isNaN(valor.getTime()) && inicioDelDia(valor) > hoy()
+    ? { fechaFutura: true }
+    : null;
+};
+
+export const almenosUnElemento: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
+  return control instanceof FormArray && control.length === 0 ? { sinElementos: true } : null;
+};

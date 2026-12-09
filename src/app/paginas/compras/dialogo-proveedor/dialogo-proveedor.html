@@ -1,0 +1,46 @@
+<form [formGroup]="formularioProveedor" (ngSubmit)="guardar()" novalidate>
+  <h2 mat-dialog-title>Nuevo proveedor</h2>
+
+  <mat-dialog-content class="contenido">
+    <mat-form-field appearance="outline">
+      <mat-label>RUC</mat-label>
+      <input matInput formControlName="ruc" inputmode="numeric" maxlength="11" />
+      @if (formularioProveedor.controls.ruc.hasError('required')) {
+        <mat-error>El RUC es obligatorio</mat-error>
+      } @else if (formularioProveedor.controls.ruc.hasError('pattern')) {
+        <mat-error>El RUC debe tener 11 dígitos</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Razón social</mat-label>
+      <input matInput formControlName="razonSocial" maxlength="150" />
+      @if (formularioProveedor.controls.razonSocial.hasError('required')) {
+        <mat-error>La razón social es obligatoria</mat-error>
+      } @else if (formularioProveedor.controls.razonSocial.hasError('maxlength')) {
+        <mat-error>La razón social admite hasta 150 caracteres</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Teléfono (opcional)</mat-label>
+      <input matInput formControlName="telefono" type="tel" maxlength="20" />
+      @if (formularioProveedor.controls.telefono.hasError('pattern')) {
+        <mat-error>Ingresa un teléfono válido, por ejemplo +51 987 654 321</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Correo electrónico (opcional)</mat-label>
+      <input matInput formControlName="email" type="email" maxlength="120" />
+      @if (formularioProveedor.controls.email.hasError('email')) {
+        <mat-error>Ingresa un correo válido</mat-error>
+      }
+    </mat-form-field>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-stroked-button type="button" [mat-dialog-close]="undefined">Cancelar</button>
+    <button mat-flat-button type="submit" [disabled]="cargando()">Guardar</button>
+  </mat-dialog-actions>
+</form>
