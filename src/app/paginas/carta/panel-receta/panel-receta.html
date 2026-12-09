@@ -1,0 +1,104 @@
+@if (plato(); as platoActual) {
+  <h2 class="titulo">Receta: {{ platoActual.nombre }}</h2>
+  <p class="subtitulo">Cantidades por porción</p>
+
+  <table class="editor" aria-label="Insumos de la receta">
+    <thead>
+      <tr>
+        <th>Insumo</th>
+        <th>Cant.</th>
+        <th>Unidad</th>
+        <th><span class="solo-lectores">Quitar</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (fila of detalles.controls; track fila; let indice = $index) {
+        <tr [formGroup]="fila" class="fila-receta">
+          <td>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic" class="campo-insumo">
+              <mat-label>Insumo</mat-label>
+              <mat-select formControlName="insumoId">
+                @for (insumo of insumos(); track insumo.id) {
+                  <mat-option [value]="insumo.id" [disabled]="estaUsado(insumo.id, fila)">
+                    {{ insumo.nombre }}
+                  </mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          </td>
+          <td>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic" class="campo-cantidad">
+              <mat-label>Cantidad</mat-label>
+              <input matInput type="number" min="0" step="0.001" formControlName="cantidad" />
+              @if (fila.controls.cantidad.hasError('required')) {
+                <mat-error>Obligatoria</mat-error>
+              } @else if (fila.controls.cantidad.hasError('mayorQueCero')) {
+                <mat-error>Mayor que 0</mat-error>
+              } @else if (fila.controls.cantidad.hasError('maximoDecimales')) {
+                <mat-error>Máx. 3 decimales</mat-error>
+              }
+            </mat-form-field>
+          </td>
+          <td class="unidad">{{ etiquetaUnidad(fila) }}</td>
+          <td>
+            <button
+              mat-button
+              type="button"
+              class="quitar"
+              (click)="quitarInsumo(indice)"
+              aria-label="Quitar insumo"
+            >
+              Quitar
+            </button>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+
+  @if (!cargando() && detalles.length === 0) {
+    <p class="mensaje sin-receta">Este plato aún no tiene receta registrada.</p>
+  }
+
+  @if (detalles.hasError('insumoRepetido')) {
+    <p class="error repetido" role="alert">No se puede repetir un insumo en la receta.</p>
+  }
+
+  <button mat-stroked-button type="button" class="agregar" (click)="agregarInsumo()">
+    + Agregar insumo
+  </button>
+
+  @if (costo(); as respuesta) {
+    <div class="resumen">
+      <span class="resumen-etiqueta">Costo estimado por plato</span>
+      <span class="resumen-valor">
+        @if (respuesta.margen === null) {
+          <span class="resumen-costo">Sin receta</span>
+          · Margen <span class="resumen-margen">—</span>
+        } @else {
+          <span class="resumen-costo">
+            {{ respuesta.costoEstimado | currency: 'PEN' : 'S/ ' : '1.2-2' }}
+          </span>
+          · Margen
+          <span class="resumen-margen" [class.negativo]="esMargenNegativo(respuesta.margen)">
+            {{ respuesta.margen | number: '1.0-2' }} %
+          </span>
+        }
+      </span>
+    </div>
+  }
+
+  <div class="acciones">
+    <button
+      mat-flat-button
+      type="button"
+      class="guardar"
+      [disabled]="!puedeGuardar()"
+      (click)="guardar()"
+    >
+      Guardar receta
+    </button>
+  </div>
+} @else {
+  <p class="mensaje">Selecciona un plato para ver su receta.</p>
+}

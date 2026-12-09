@@ -6,7 +6,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 
 import {
-  maximoDosDecimales,
+  maximoDecimales,
   mayorQueCero,
   noEnBlanco
 } from '../../../compartido/utilidades/validadores';
@@ -43,7 +43,7 @@ export class DialogoPlato {
     precioVenta: this.fb.control<number | null>(this.plato?.precioVenta ?? null, [
       Validators.required,
       mayorQueCero,
-      maximoDosDecimales
+      maximoDecimales(2)
     ])
   });
 

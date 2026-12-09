@@ -1,6 +1,6 @@
 import { FormControl } from '@angular/forms';
 
-import { maximoDosDecimales, mayorQueCero, noEnBlanco } from './validadores';
+import { maximoDecimales, mayorQueCero, noEnBlanco } from './validadores';
 
 describe('validadores', () => {
   describe('noEnBlanco', () => {
@@ -32,21 +32,39 @@ describe('validadores', () => {
     });
   });
 
-  describe('maximoDosDecimales', () => {
-    it('debe aceptar enteros y hasta dos decimales', () => {
-      expect(maximoDosDecimales(new FormControl(10))).toBeNull();
-      expect(maximoDosDecimales(new FormControl(10.5))).toBeNull();
-      expect(maximoDosDecimales(new FormControl(10.55))).toBeNull();
-      expect(maximoDosDecimales(new FormControl(1.15))).toBeNull();
+  describe('maximoDecimales', () => {
+    it('debe aceptar enteros y hasta dos decimales cuando el máximo es 2', () => {
+      const validador = maximoDecimales(2);
+
+      expect(validador(new FormControl(10))).toBeNull();
+      expect(validador(new FormControl(10.5))).toBeNull();
+      expect(validador(new FormControl(10.55))).toBeNull();
+      expect(validador(new FormControl(1.15))).toBeNull();
     });
 
-    it('debe rechazar más de dos decimales', () => {
-      expect(maximoDosDecimales(new FormControl(10.555))).toEqual({ maximoDosDecimales: true });
-      expect(maximoDosDecimales(new FormControl(0.001))).toEqual({ maximoDosDecimales: true });
+    it('debe rechazar más de dos decimales cuando el máximo es 2', () => {
+      const validador = maximoDecimales(2);
+
+      expect(validador(new FormControl(10.555))).toEqual({ maximoDecimales: { maximo: 2 } });
+      expect(validador(new FormControl(0.001))).toEqual({ maximoDecimales: { maximo: 2 } });
+    });
+
+    it('debe aceptar hasta tres decimales cuando el máximo es 3', () => {
+      const validador = maximoDecimales(3);
+
+      expect(validador(new FormControl(0.125))).toBeNull();
+      expect(validador(new FormControl(0.001))).toBeNull();
+      expect(validador(new FormControl(2.3))).toBeNull();
+    });
+
+    it('debe rechazar más de tres decimales cuando el máximo es 3', () => {
+      expect(maximoDecimales(3)(new FormControl(0.1234))).toEqual({
+        maximoDecimales: { maximo: 3 }
+      });
     });
 
     it('debe ignorar un valor vacío', () => {
-      expect(maximoDosDecimales(new FormControl(null))).toBeNull();
+      expect(maximoDecimales(2)(new FormControl(null))).toBeNull();
     });
   });
 });

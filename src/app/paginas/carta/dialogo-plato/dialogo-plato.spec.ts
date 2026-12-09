@@ -13,7 +13,9 @@ describe('DialogoPlato', () => {
     nombre: 'Lomo saltado',
     categoria: 'Fondos',
     precioVenta: 35,
-    activo: true
+    activo: true,
+    costoEstimado: 14.2,
+    margen: 59.43
   };
   let fixture: ComponentFixture<DialogoPlato>;
   let platoService: jasmine.SpyObj<PlatoService>;
@@ -116,7 +118,7 @@ describe('DialogoPlato', () => {
 
     formulario().controls.precioVenta.setValue(12.345);
 
-    expect(formulario().controls.precioVenta.hasError('maximoDosDecimales')).toBeTrue();
+    expect(formulario().controls.precioVenta.hasError('maximoDecimales')).toBeTrue();
   });
 
   it('debe aceptar un precio con dos decimales', async () => {

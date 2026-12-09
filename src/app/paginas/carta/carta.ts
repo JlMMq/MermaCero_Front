@@ -1,4 +1,4 @@
-import { CurrencyPipe } from '@angular/common';
+import { CurrencyPipe, DecimalPipe } from '@angular/common';
 import { Component, computed, effect, inject, OnInit, signal, viewChild } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
@@ -9,9 +9,11 @@ import { MatSort, MatSortModule } from '@angular/material/sort';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 
 import { filtrarPorNombre } from '../../compartido/utilidades/filtro';
+import { esMargenNegativo } from '../../compartido/utilidades/margen';
 import { PlatoResponse } from '../../modelos/plato-response';
 import { PlatoService } from '../../servicios/plato';
 import { DialogoPlato } from './dialogo-plato/dialogo-plato';
+import { PanelReceta } from './panel-receta/panel-receta';
 
 const FILAS_POR_PAGINA = 10;
 
@@ -19,6 +21,8 @@ const FILAS_POR_PAGINA = 10;
   selector: 'app-carta',
   imports: [
     CurrencyPipe,
+    DecimalPipe,
+    PanelReceta,
     MatTableModule,
     MatSortModule,
     MatPaginatorModule,
@@ -36,8 +40,9 @@ export class Carta implements OnInit {
   private readonly paginador = viewChild(MatPaginator);
   private readonly orden = viewChild(MatSort);
 
-  protected readonly columnas = ['nombre', 'categoria', 'precioVenta', 'acciones'];
+  protected readonly columnas = ['nombre', 'categoria', 'precioVenta', 'costoEstimado', 'margen', 'acciones'];
   protected readonly filasPorPagina = FILAS_POR_PAGINA;
+  protected readonly esMargenNegativo = esMargenNegativo;
 
   protected readonly platos = signal<PlatoResponse[]>([]);
   protected readonly filtro = signal('');
@@ -73,6 +78,10 @@ export class Carta implements OnInit {
 
   protected estaSeleccionado(plato: PlatoResponse): boolean {
     return this.platoSeleccionado()?.id === plato.id;
+  }
+
+  protected alGuardarReceta(): void {
+    this.cargar();
   }
 
   protected nuevoPlato(): void {

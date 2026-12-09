@@ -29,7 +29,7 @@
         <mat-error>El precio es obligatorio</mat-error>
       } @else if (formularioPlato.controls.precioVenta.hasError('mayorQueCero')) {
         <mat-error>El precio debe ser mayor que 0</mat-error>
-      } @else if (formularioPlato.controls.precioVenta.hasError('maximoDosDecimales')) {
+      } @else if (formularioPlato.controls.precioVenta.hasError('maximoDecimales')) {
         <mat-error>El precio admite hasta 2 decimales</mat-error>
       }
     </mat-form-field>
