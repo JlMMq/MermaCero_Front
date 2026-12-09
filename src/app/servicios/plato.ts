@@ -3,8 +3,10 @@ import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { environment } from '../../environments/environment';
+import { CostoPlatoResponse } from '../modelos/costo-plato-response';
 import { PlatoRequest } from '../modelos/plato-request';
 import { PlatoResponse } from '../modelos/plato-response';
+import { RecetaRequest } from '../modelos/receta-request';
 
 @Injectable({ providedIn: 'root' })
 export class PlatoService {
@@ -25,5 +27,13 @@ export class PlatoService {
 
   actualizar(id: number, plato: PlatoRequest): Observable<PlatoResponse> {
     return this.http.put<PlatoResponse>(`${this.url}/${id}`, plato);
+  }
+
+  guardarReceta(id: number, receta: RecetaRequest): Observable<CostoPlatoResponse> {
+    return this.http.put<CostoPlatoResponse>(`${this.url}/${id}/receta`, receta);
+  }
+
+  obtenerCosto(id: number): Observable<CostoPlatoResponse> {
+    return this.http.get<CostoPlatoResponse>(`${this.url}/${id}/costo`);
   }
 }

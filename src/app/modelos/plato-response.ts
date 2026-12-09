@@ -4,4 +4,6 @@ export interface PlatoResponse {
   categoria: string;
   precioVenta: number;
   activo: boolean;
+  costoEstimado: number;
+  margen: number | null;
 }

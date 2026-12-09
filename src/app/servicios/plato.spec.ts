@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { environment } from '../../environments/environment';
 import { PlatoRequest } from '../modelos/plato-request';
+import { RecetaRequest } from '../modelos/receta-request';
 import { PlatoService } from './plato';
 
 describe('PlatoService', () => {
@@ -42,6 +43,30 @@ describe('PlatoService', () => {
     const peticion = http.expectOne(url);
     expect(peticion.request.method).toBe('POST');
     expect(peticion.request.body).toEqual(solicitud);
+    peticion.flush({});
+  });
+
+  it('debe guardar la receta con PUT a /platos/{id}/receta y el cuerpo recibido', () => {
+    const receta: RecetaRequest = {
+      detalles: [
+        { insumoId: 1, cantidad: 0.2 },
+        { insumoId: 2, cantidad: 0.05 }
+      ]
+    };
+
+    servicio.guardarReceta(4, receta).subscribe();
+
+    const peticion = http.expectOne(`${url}/4/receta`);
+    expect(peticion.request.method).toBe('PUT');
+    expect(peticion.request.body).toEqual(receta);
+    peticion.flush({});
+  });
+
+  it('debe obtener el costo con GET a /platos/{id}/costo', () => {
+    servicio.obtenerCosto(4).subscribe();
+
+    const peticion = http.expectOne(`${url}/4/costo`);
+    expect(peticion.request.method).toBe('GET');
     peticion.flush({});
   });
 
