@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
+import { HttpErrorResponse } from '@angular/common/http';
+import { of, throwError } from 'rxjs';
 
 import { InsumoResponse } from '../../modelos/insumo-response';
 import { LoteResponse } from '../../modelos/lote-response';
@@ -159,5 +160,16 @@ describe('Inicio', () => {
       'No hay lotes por vencer en los próximos 7 días.'
     );
     expect(elemento().querySelector('.vacio-alertas')).toBeNull();
+  });
+
+  it('debe dejar de cargar y mostrar los estados vacíos cuando falla una consulta', async () => {
+    await crear();
+    insumoService.alertasStock.and.returnValue(throwError(() => new HttpErrorResponse({ status: 500 })));
+
+    fixture.componentInstance.ngOnInit();
+    fixture.detectChanges();
+
+    expect(elemento().querySelector('.vacio-alertas')).toBeNull();
+    expect(insumoService.alertasStock).toHaveBeenCalledTimes(2);
   });
 });

@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
-import { of } from 'rxjs';
+import { HttpErrorResponse } from '@angular/common/http';
+import { of, throwError } from 'rxjs';
 
 import { InsumoResponse } from '../../modelos/insumo-response';
 import { InsumoService } from '../../servicios/insumo';
@@ -125,6 +126,26 @@ describe('Insumos', () => {
     responderDialogo(false);
 
     elemento().querySelector<HTMLButtonElement>('.editar')!.click();
+
+    expect(insumoService.listar).toHaveBeenCalledTimes(1);
+  });
+
+  it('debe dejar de cargar cuando falla la consulta de insumos', async () => {
+    await crear();
+    insumoService.listar.and.returnValue(throwError(() => new HttpErrorResponse({ status: 500 })));
+
+    fixture.componentInstance.ngOnInit();
+    fixture.detectChanges();
+
+    expect(insumoService.listar).toHaveBeenCalledTimes(2);
+  });
+
+  it('no debe recargar la lista cuando falla la eliminación', async () => {
+    await crear();
+    responderDialogo(true);
+    insumoService.eliminar.and.returnValue(throwError(() => new HttpErrorResponse({ status: 500 })));
+
+    elemento().querySelector<HTMLButtonElement>('.eliminar')!.click();
 
     expect(insumoService.listar).toHaveBeenCalledTimes(1);
   });

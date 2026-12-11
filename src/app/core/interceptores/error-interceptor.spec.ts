@@ -131,4 +131,15 @@ describe('errorInterceptor', () => {
       jasmine.any(Object)
     );
   });
+
+  it('debe mostrar el mensaje genérico cuando el cuerpo del error no trae mensaje', () => {
+    http.get(`${environment.apiUrl}/insumos`).subscribe({ error: () => undefined });
+    controlador
+      .expectOne(`${environment.apiUrl}/insumos`)
+      .flush(null, { status: 500, statusText: 'Error' });
+
+    expect(snackBar.open).toHaveBeenCalledWith('Ocurrió un error inesperado.', 'Cerrar', {
+      duration: 5000
+    });
+  });
 });

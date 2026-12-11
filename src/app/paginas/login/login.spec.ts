@@ -134,4 +134,16 @@ describe('Login', () => {
 
     expect(router.navigateByUrl).toHaveBeenCalledWith('/caja');
   });
+
+  it('debe mostrar "Credenciales incorrectas" cuando otro error no trae mensaje', async () => {
+    await crear();
+    authService.iniciarSesion.and.returnValue(
+      throwError(() => new HttpErrorResponse({ status: 500, error: null }))
+    );
+
+    llenarYEnviar('admin@restaurante.pe', 'clave');
+
+    const alerta = (fixture.nativeElement as HTMLElement).querySelector('[role="alert"]');
+    expect(alerta?.textContent?.trim()).toBe('Credenciales incorrectas');
+  });
 });

@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
-import { of } from 'rxjs';
+import { HttpErrorResponse } from '@angular/common/http';
+import { of, throwError } from 'rxjs';
 
 import { UsuarioResponse } from '../../modelos/usuario-response';
 import { UsuarioService } from '../../servicios/usuario';
@@ -157,5 +158,25 @@ describe('Usuarios', () => {
     await crear();
 
     expect(elemento().querySelector('mat-paginator')!.hasAttribute('hidden')).toBeTrue();
+  });
+
+  it('debe dejar de cargar cuando falla la consulta de usuarios', async () => {
+    await crear();
+    usuarioService.listar.and.returnValue(throwError(() => new HttpErrorResponse({ status: 500 })));
+
+    fixture.componentInstance.ngOnInit();
+    fixture.detectChanges();
+
+    expect(usuarioService.listar).toHaveBeenCalledTimes(2);
+  });
+
+  it('no debe recargar la lista cuando falla el cambio de estado', async () => {
+    await crear();
+    responderDialogo(true);
+    usuarioService.actualizar.and.returnValue(throwError(() => new HttpErrorResponse({ status: 500 })));
+
+    filas()[1].querySelector<HTMLButtonElement>('.estado-accion')!.click();
+
+    expect(usuarioService.listar).toHaveBeenCalledTimes(1);
   });
 });

@@ -373,4 +373,22 @@ describe('Caja', () => {
     expect(lineas().length).toBe(1);
     expect(botonConfirmar().disabled).toBeFalse();
   });
+
+  it('debe dejar de cargar cuando falla la consulta de platos', async () => {
+    await crear();
+    platoService.listar.and.returnValue(throwError(() => new HttpErrorResponse({ status: 500 })));
+
+    fixture.componentInstance.ngOnInit();
+    fixture.detectChanges();
+
+    expect(tarjetas().length).toBe(3);
+  });
+
+  it('no debe enviar nada al confirmar con el pedido vacío', async () => {
+    await crear();
+
+    (fixture.componentInstance as unknown as { confirmar(): void }).confirmar();
+
+    expect(ventaService.registrar).not.toHaveBeenCalled();
+  });
 });

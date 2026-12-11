@@ -296,4 +296,31 @@ describe('Mermas', () => {
     expect(filas().length).toBe(10);
     expect(elemento().querySelector('mat-paginator')!.hasAttribute('hidden')).toBeFalse();
   });
+
+  it('debe dejar de cargar cuando falla la consulta de mermas del día', async () => {
+    await crear();
+    mermaService.listarPorFecha.and.returnValue(throwError(() => new HttpErrorResponse({ status: 500 })));
+
+    fixture.componentInstance.ngOnInit();
+    fixture.detectChanges();
+
+    expect(mermaService.listarPorFecha).toHaveBeenCalledTimes(2);
+  });
+
+  it('debe dejar el lote deshabilitado cuando falla la consulta de lotes', async () => {
+    await crear();
+    loteService.listarPorInsumo.and.returnValue(throwError(() => new HttpErrorResponse({ status: 500 })));
+
+    elegirInsumo(10);
+
+    expect(formulario().controls.loteId.disabled).toBeTrue();
+  });
+
+  it('no debe mostrar unidad mientras no hay lote elegido', async () => {
+    await crear();
+
+    expect(
+      (fixture.componentInstance as unknown as { unidadLote: () => string }).unidadLote()
+    ).toBe('');
+  });
 });

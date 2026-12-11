@@ -310,4 +310,74 @@ describe('PanelReceta', () => {
     expect(filas().length).toBe(0);
     expect(elemento().textContent).toContain('Receta: Lomo saltado');
   });
+
+  describe('casos límite', () => {
+    function interno(): { guardar(): void; cargando: () => boolean } {
+      return fixture.componentInstance as unknown as { guardar(): void; cargando: () => boolean };
+    }
+
+    it('no debe guardar cuando no hay plato seleccionado', async () => {
+      await crear(costoConReceta, null);
+
+      interno().guardar();
+
+      expect(platoService.guardarReceta).not.toHaveBeenCalled();
+    });
+
+    it('no debe guardar una receta sin insumos y debe marcar los campos como tocados', async () => {
+      await crear(costoSinReceta);
+
+      interno().guardar();
+
+      expect(platoService.guardarReceta).not.toHaveBeenCalled();
+      expect((fixture.componentInstance as unknown as { detalles: FormArray }).detalles.touched).toBeTrue();
+    });
+
+    it('debe dejar de cargar cuando falla la consulta del costo del plato seleccionado', async () => {
+      await crear(costoConReceta, null);
+      platoService.obtenerCosto.and.returnValue(throwError(() => new HttpErrorResponse({ status: 500 })));
+
+      fixture.componentRef.setInput('plato', plato);
+      fixture.detectChanges();
+
+      expect(interno().cargando()).toBeFalse();
+      expect(filas().length).toBe(0);
+    });
+
+    it('debe ignorar el error tardío de un plato que ya no está seleccionado', async () => {
+      await crear(costoConReceta, null);
+      const tardia = new Subject<CostoPlatoResponse>();
+      platoService.obtenerCosto.and.callFake((identificador: number): Observable<CostoPlatoResponse> =>
+        identificador === 10 ? tardia : new Subject<CostoPlatoResponse>()
+      );
+
+      fixture.componentRef.setInput('plato', plato);
+      fixture.detectChanges();
+      fixture.componentRef.setInput('plato', otroPlato);
+      fixture.detectChanges();
+      tardia.error(new HttpErrorResponse({ status: 500 }));
+
+      expect(interno().cargando()).toBeTrue();
+    });
+
+    it('debe seguir funcionando cuando falla la carga de insumos', async () => {
+      insumoService = jasmine.createSpyObj<InsumoService>('InsumoService', ['listar']);
+      insumoService.listar.and.returnValue(throwError(() => new HttpErrorResponse({ status: 500 })));
+      platoService = jasmine.createSpyObj<PlatoService>('PlatoService', ['obtenerCosto', 'guardarReceta']);
+      platoService.obtenerCosto.and.returnValue(of(costoSinReceta));
+      await TestBed.configureTestingModule({
+        imports: [PanelReceta],
+        providers: [
+          { provide: PlatoService, useValue: platoService },
+          { provide: InsumoService, useValue: insumoService }
+        ]
+      }).compileComponents();
+      fixture = TestBed.createComponent(PanelReceta);
+      fixture.componentRef.setInput('plato', plato);
+
+      fixture.detectChanges();
+
+      expect(filas().length).toBe(0);
+    });
+  });
 });

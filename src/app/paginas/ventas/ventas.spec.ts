@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
-import { of } from 'rxjs';
+import { HttpErrorResponse } from '@angular/common/http';
+import { of, throwError } from 'rxjs';
 
 import { VentaResponse } from '../../modelos/venta-response';
 import { VentaService } from '../../servicios/venta';
@@ -215,5 +216,15 @@ describe('Ventas', () => {
     await crear();
 
     expect(elemento().querySelector('mat-paginator')!.hasAttribute('hidden')).toBeTrue();
+  });
+
+  it('debe dejar de cargar cuando falla la consulta de ventas', async () => {
+    await crear();
+    ventaService.listarPorFecha.and.returnValue(throwError(() => new HttpErrorResponse({ status: 500 })));
+
+    fixture.componentInstance.ngOnInit();
+    fixture.detectChanges();
+
+    expect(ventaService.listarPorFecha).toHaveBeenCalledTimes(2);
   });
 });

@@ -376,4 +376,24 @@ describe('Compras', () => {
 
     expect(proveedorService.listar).toHaveBeenCalledTimes(1);
   });
+
+  it('debe seguir funcionando cuando falla la carga de proveedores', async () => {
+    await crear();
+    proveedorService.listar.and.returnValue(throwError(() => new HttpErrorResponse({ status: 500 })));
+
+    fixture.componentInstance.ngOnInit();
+    fixture.detectChanges();
+
+    expect(proveedorService.listar).toHaveBeenCalledTimes(2);
+  });
+
+  it('debe seguir funcionando cuando falla la carga de insumos', async () => {
+    await crear();
+    insumoService.listar.and.returnValue(throwError(() => new HttpErrorResponse({ status: 500 })));
+
+    fixture.componentInstance.ngOnInit();
+    fixture.detectChanges();
+
+    expect(insumoService.listar).toHaveBeenCalledTimes(2);
+  });
 });

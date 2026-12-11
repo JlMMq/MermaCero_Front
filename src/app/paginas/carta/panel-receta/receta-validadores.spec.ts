@@ -31,4 +31,8 @@ describe('sinInsumosRepetidos', () => {
   it('debe aceptar una receta vacía', () => {
     expect(sinInsumosRepetidos(new FormArray([]))).toBeNull();
   });
+
+  it('debe aceptar un control que no es una lista de filas', () => {
+    expect(sinInsumosRepetidos(new FormControl(null))).toBeNull();
+  });
 });

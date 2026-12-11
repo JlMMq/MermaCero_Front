@@ -61,4 +61,15 @@ describe('rolGuard', () => {
 
     expect(resultado.toString()).toBe('/mermas');
   });
+
+  it('debe redirigir a la ruta inicial del rol cuando la ruta no declara roles', () => {
+    usuario.set({ email: 'caja@restaurante.pe', nombre: 'Cajero', rol: 'CAJERO' });
+    const ruta = { data: {} } as unknown as ActivatedRouteSnapshot;
+
+    const resultado = TestBed.runInInjectionContext(() =>
+      rolGuard(ruta, {} as RouterStateSnapshot)
+    ) as UrlTree;
+
+    expect(resultado.toString()).toBe('/caja');
+  });
 });

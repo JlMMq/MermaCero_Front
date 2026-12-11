@@ -88,4 +88,12 @@ describe('rutas', () => {
   it('debe llevar a /login cuando la ruta no existe', async () => {
     expect(await navegarComo('ADMINISTRADOR', '/no-existe')).toBe('/login');
   });
+
+  it('debe poder cargar el componente de cada ruta hija', async () => {
+    for (const ruta of rutasHijas().filter((hija) => hija.loadComponent)) {
+      const componente = await (ruta.loadComponent as () => Promise<unknown>)();
+
+      expect(componente).toBeTruthy();
+    }
+  });
 });

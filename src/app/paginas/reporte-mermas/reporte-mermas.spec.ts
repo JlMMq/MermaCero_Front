@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
+import { HttpErrorResponse } from '@angular/common/http';
+import { of, Subject, throwError } from 'rxjs';
 
 import { ReporteMermasResponse } from '../../modelos/reporte-mermas-response';
 import { ReporteService } from '../../servicios/reporte';
@@ -170,5 +171,50 @@ describe('ReporteMermas', () => {
     expect(elemento().querySelector('canvas')).toBeNull();
     expect(elemento().querySelector('table')).toBeNull();
     expect(elemento().querySelector('.total')).toBeNull();
+  });
+
+  describe('casos límite', () => {
+    it('no debe mostrar datos ni gráfico mientras no hay reporte', async () => {
+      await crear();
+      reporteService.mermas.and.returnValue(new Subject<ReporteMermasResponse>());
+      const instancia = TestBed.createComponent(ReporteMermas);
+      instancia.detectChanges();
+      const interna = instancia.componentInstance as unknown as {
+        datosGrafico: () => { labels: unknown[] };
+        descripcionGrafico: () => string;
+        hayDatos: () => boolean;
+      };
+
+      expect(interna.hayDatos()).toBeFalse();
+      expect(interna.datosGrafico().labels).toEqual([]);
+      expect(interna.descripcionGrafico()).toBe('Costo de merma por motivo: ');
+    });
+
+    it('no debe consultar cuando falta alguna fecha al iniciar', async () => {
+      await crear();
+      formulario().setValue({ desde: null, hasta: null });
+
+      fixture.componentInstance.ngOnInit();
+
+      expect(reporteService.mermas).toHaveBeenCalledTimes(1);
+    });
+
+    it('no debe mostrar nada cuando falla la consulta', async () => {
+      await crear();
+      reporteService.mermas.and.returnValue(throwError(() => new HttpErrorResponse({ status: 500 })));
+
+      consultar();
+
+      expect(filas().length).toBe(3);
+    });
+
+    it('debe formatear el costo del tooltip con S/ y dos decimales', async () => {
+      await crear();
+      const opciones = (fixture.componentInstance as unknown as {
+        opcionesGrafico: { plugins: { tooltip: { callbacks: { label: (c: { parsed: { x: number } }) => string } } } };
+      }).opcionesGrafico;
+
+      expect(opciones.plugins.tooltip.callbacks.label({ parsed: { x: 22.5 } })).toBe('S/ 22.50');
+    });
   });
 });

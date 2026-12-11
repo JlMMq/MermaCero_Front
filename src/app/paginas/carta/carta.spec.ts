@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
-import { of } from 'rxjs';
+import { HttpErrorResponse } from '@angular/common/http';
+import { of, throwError } from 'rxjs';
 
 import { PlatoResponse } from '../../modelos/plato-response';
 import { InsumoService } from '../../servicios/insumo';
@@ -200,5 +201,28 @@ describe('Carta', () => {
     elemento().querySelector<HTMLButtonElement>('.editar')!.click();
 
     expect(platoService.listar).toHaveBeenCalledTimes(1);
+  });
+
+  it('debe dejar de cargar cuando falla la consulta de platos', async () => {
+    await crear();
+    platoService.listar.and.returnValue(throwError(() => new HttpErrorResponse({ status: 500 })));
+
+    fixture.componentInstance.ngOnInit();
+    fixture.detectChanges();
+
+    expect(platoService.listar).toHaveBeenCalledTimes(2);
+    expect((fixture.componentInstance as unknown as { cargando: () => boolean }).cargando()).toBeFalse();
+  });
+
+  it('debe quitar la selección cuando el plato ya no existe tras recargar', async () => {
+    await crear();
+    filas()[0].click();
+    fixture.detectChanges();
+    platoService.listar.and.returnValue(of([]));
+
+    fixture.componentInstance.ngOnInit();
+    fixture.detectChanges();
+
+    expect(elemento().querySelector('.seleccionada')).toBeNull();
   });
 });

@@ -45,4 +45,22 @@ describe('AdaptadorFecha', () => {
       '05/03/2026'
     );
   });
+
+  it('debe interpretar un número como marca de tiempo', () => {
+    const marca = new Date(2026, 10, 22).getTime();
+
+    expect(adaptador.parse(marca)!.getTime()).toBe(marca);
+  });
+
+  it('debe lanzar un error al formatear una fecha inválida con dd/MM/yyyy', () => {
+    expect(() => adaptador.format(new Date(NaN), FORMATO_FECHA_ENTRADA)).toThrowError(
+      /fecha inválida/
+    );
+  });
+
+  it('debe delegar en el adaptador nativo cuando el formato es otro', () => {
+    const fecha = new Date(2026, 10, 22);
+
+    expect(adaptador.format(fecha, { year: 'numeric', month: 'long' })).toContain('2026');
+  });
 });
